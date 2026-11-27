@@ -42,9 +42,13 @@ class GradeEngineTest {
         val s4 = si.semesters[3]
         assertEquals(16.75, GradeEngine.semester(s4, mapOf(s4.subjects[0].id to mapOf(EXAM to 16.75))).average.value!!, 1e-9)
     }
+    @Test fun annualIsTheMeanOfBothSemesters() {
+        val g = all(si) { if (it.number == 1) 8.0 else 13.0 }
+        assertEquals((8.0 + 13.0) / 2, GradeEngine.year(si, 1, g).value!!, 1e-9)
+    }
     @Test fun missingIsNeverZero() {
         val first = s1.subjects[0]
-        val r = GradeEngine.semester(s1, mapOf(first.id to mapOf(CC to 12.0, EXAM to 12.0)))
+        val r = GradeEngine.semester(s1, mapOf(first.id to mapOf(TD to 12.0, TP to 12.0, EXAM to 12.0)))
         assertEquals(12.0, r.average.value!!, 1e-9)
         assertEquals(Status.PROVISIONAL, r.average.status)
         assertEquals(7, r.average.remaining)
@@ -91,7 +95,7 @@ class GradeEngineTest {
     }
     @Test fun semesterTarget() {
         assertEquals(12.0, (GradeEngine.requiredForTarget(s1, emptyMap(), 12.0) as Required.Mark).value, 1e-9)
-        val g = mapOf(s1.subjects[0].id to mapOf(CC to 5.0))
+        val g = mapOf(s1.subjects[0].id to mapOf(TD to 5.0))
         val mark = (GradeEngine.requiredForTarget(s1, g, 11.0) as Required.Mark).value
         val filled = s1.subjects.associate { s ->
             s.id to s.assessment.components.associateWith { g[s.id]?.get(it) ?: mark }

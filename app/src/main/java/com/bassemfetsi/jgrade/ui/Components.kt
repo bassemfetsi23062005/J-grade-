@@ -13,6 +13,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -97,7 +100,10 @@ fun plainMark(v: Double?): String =
 
 /** Decimal field limited to 0..20, accepting comma or dot. Reports every change at once. */
 @Composable
-fun MarkField(label: String, value: Double?, onValue: (Double?) -> Unit, modifier: Modifier = Modifier) {
+fun MarkField(
+    label: String, value: Double?, onValue: (Double?) -> Unit,
+    modifier: Modifier = Modifier, compact: Boolean = false,
+) {
     var text by rememberSaveable { mutableStateOf(plainMark(value)) }
     var focused by remember { mutableStateOf(false) }
     var invalid by remember { mutableStateOf(false) }
@@ -117,11 +123,12 @@ fun MarkField(label: String, value: Double?, onValue: (Double?) -> Unit, modifie
                 onValue(GradeEngine.parse(it))
             }
         },
-        modifier = modifier.onFocusChanged { focused = it.isFocused },
-        label = { Text(label, maxLines = 1) },
-        placeholder = { Text("/20") },
+        // In a table cell the column header names the field; screen readers still get the label.
+        modifier = modifier.onFocusChanged { focused = it.isFocused }.semantics { contentDescription = label },
+        label = if (compact) null else ({ Text(label, maxLines = 1) }),
         isError = invalid,
-        supportingText = if (invalid) ({ Text(stringResource(R.string.range_hint)) }) else null,
+        supportingText = if (invalid && !compact) ({ Text(stringResource(R.string.range_hint)) }) else null,
+        textStyle = LocalTextStyle.current.copy(textAlign = TextAlign.Center),
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
     )

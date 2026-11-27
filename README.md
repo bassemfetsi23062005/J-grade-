@@ -69,20 +69,11 @@ For each later version raise `versionCode` and `versionName` in `app/build.gradl
 - Pass/fail uses full precision; display is rounded to two decimals.
 - Required marks are rounded up.
 
-## Evaluation settings to verify
+## Evaluation settings
 
-The curriculum supplied did not say which subjects have TD, TP or both, nor each subject's
-teaching unit. Defaults are therefore:
-
-- **CC 40 % + Exam 60 %** for regular subjects (CC = generic continuous assessment).
-- **Exam 100 %** for electives, research methodology and PFE/Mémoire.
-- **No teaching unit** shown.
-
-Check coefficient-1 subjects (DevOps, project management, Réseaux avancés, IoT introduction)
-against the official programme. Fix defaults in `domain/Curriculum.kt`
-(for example `Subject("si.s1.algo", "…", 3, 5, Assessment.TD_TP_EXAM, TeachingUnit.UEF)`).
-Users can also change a subject in the app with *Configurer*. Marks are stored per component,
-so a mark entered as CC is not moved to TD or TP when the configuration changes.
+TD/TP/exam distribution and teaching units come from the official 2025–2026 canevas of the four
+specializations: TD+TP 20/20/60, TD or TP alone 40/60, and 100 % exam where the canevas says so.
+Users can still change a subject in the app by tapping its name.
 
 ## Structure
 

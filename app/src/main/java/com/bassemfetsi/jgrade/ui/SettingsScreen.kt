@@ -19,7 +19,7 @@ import com.bassemfetsi.jgrade.domain.ThemeMode
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun SettingsScreen(state: AppState, vm: AppViewModel) {
+fun SettingsScreen(state: AppState, vm: AppViewModel, onBack: () -> Unit) {
     val pending by vm.pendingImport.collectAsStateWithLifecycle()
     var confirmReset by rememberSaveable { mutableStateOf(false) }
     val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) {
@@ -29,7 +29,7 @@ fun SettingsScreen(state: AppState, vm: AppViewModel) {
         if (it != null) vm.readBackup(it)
     }
     Column(Modifier.fillMaxSize()) {
-        ScreenHeader(stringResource(R.string.nav_settings))
+        ScreenHeader(stringResource(R.string.nav_settings), onBack)
         Column(
             Modifier.verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),

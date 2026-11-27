@@ -19,7 +19,31 @@ class CurriculumTest {
     }
     @Test fun idsAreUnique() = assertEquals(
         Curriculum.semesters.sumOf { it.subjects.size }, Curriculum.subjects.size)
-    @Test fun electivesAndPfeAreExamOnly() = Curriculum.subjects.values
-        .filter { it.elective || it.id.endsWith(".pfe") || it.id.endsWith(".research") }
-        .forEach { assertEquals(Assessment.EXAM_ONLY, it.assessment) }
+    /** B = TD+TP+exam, D = TD+exam, P = TP+exam, E = exam only (official canevas 2025-2026). */
+    @Test fun evaluationMatchesCanevas() {
+        val expected = mapOf(
+            "si.s1" to "BBBPDPPE",
+            "si.s2" to "BPBPPPPE",
+            "si.s3" to "BPBPPBEE",
+            "ia.s1" to "BBPPDDPE",
+            "ia.s2" to "BPBDBPPE",
+            "ia.s3" to "BBBPBDEE",
+            "sd.s1" to "BBDPPDPE",
+            "sd.s2" to "PPPBBPPE",
+            "sd.s3" to "BPBBBPEE",
+            "rsd.s1" to "BBBBPPEE",
+            "rsd.s2" to "BBDPPBPE",
+            "rsd.s3" to "BPPBPPEE",
+        )
+        val codes = mapOf(
+            Assessment.TD_TP_EXAM to 'B', Assessment.TD_EXAM to 'D',
+            Assessment.TP_EXAM to 'P', Assessment.EXAM_ONLY to 'E',
+        )
+        expected.forEach { (id, pattern) ->
+            val actual = Curriculum.semester(id)!!.subjects.map { codes.getValue(it.assessment) }.joinToString("")
+            assertEquals(id, pattern, actual)
+        }
+    }
+    @Test fun pfeIsExamOnly() = Curriculum.semesters.filter { it.number == 4 }
+        .forEach { assertEquals(Assessment.EXAM_ONLY, it.subjects.single().assessment) }
 }
